@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #fff5f8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const tg = window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const IMG_URL = 'https://raw.githack.com/lazzzy88/cat/main/10caec9a89130dadf6c2f84e8c5d1d25.jpg';
+
+const img = new Image();
+img.crossOrigin = 'anonymous';
+img.src = IMG_URL;
+
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth * window.devicePixelRatio;
+  H = canvas.height = window.innerHeight * window.devicePixelRatio;
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+img.onload = () => {
+  drawPixels();
+};
+
+img.onerror = () => {
+  ctx.fillStyle = '#fff5f8';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#ff4d8d';
+  ctx.font = '24px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('Ошибка загрузки картинки', W / 2, H / 2);
+};
+
+function drawPixels() {
+  ctx.fillStyle = '#fff5f8';
+  ctx.fillRect(0, 0, W, H);
+
+  const size = Math.min(W * 0.8, H * 0.8);
+  const step = 6;
+  const startX = (W - size) / 2;
+  const startY = (H - size) / 2;
+
+  const tmp = document.createElement('canvas');
+  tmp.width = Math.floor(size / step);
+  tmp.height = Math.floor(size / step);
+  const tctx = tmp.getContext('2d');
+  tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+
+  const data = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+
+  for (let y = 0; y < tmp.height; y++) {
+    for (let x = 0; x < tmp.width; x++) {
+      const i = (y * tmp.width + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a < 50) continue;
+
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(startX + x * step, startY + y * step, step, step);
+    }
+  }
+}
+</script>
+</body>
+</html>
